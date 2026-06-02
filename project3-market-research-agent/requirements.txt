@@ -1,0 +1,11 @@
+# Project 3 — Market Research Agent
+# -----------------------------------
+# Reuses the parent venv at langfuse-learning/venv/
+# No separate install needed if you already ran project 1 or 2.
+#
+# Fresh setup? Run:
+#   pip install -r requirements.txt
+
+langfuse>=4.0.0
+google-genai>=2.0.0
+python-dotenv>=1.0.0
