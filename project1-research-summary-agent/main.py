@@ -9,6 +9,14 @@ load_dotenv()
 lf = Langfuse()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
+# Trace identity — update these to match your context
+USER_ID = "raji"
+TRACE_METADATA = {
+    "company": "eKigai",
+    "agent": "research_summary_pipeline",
+    "user_id": USER_ID,
+}
+
 RESEARCH_SYSTEM_PROMPT = (
     "You are a thorough AI research assistant. Answer questions with accurate, detailed information. "
     "Explain concepts with examples, cite key facts, and acknowledge uncertainty when unsure."
@@ -26,6 +34,7 @@ def research_agent(chat: genai.chats.Chat, question: str) -> str:
         as_type="generation",
         input=question,
         model="gemini-2.5-flash",
+        metadata={"agent": "research"},
     ) as obs:
         resp = chat.send_message(question)
         answer = resp.text
@@ -39,6 +48,7 @@ def summary_agent(research_output: str) -> str:
         as_type="generation",
         input=research_output,
         model="gemini-2.5-flash",
+        metadata={"agent": "summary"},
     ) as obs:
         resp = client.models.generate_content(
             model="gemini-2.5-flash",
@@ -57,6 +67,7 @@ def run_pipeline(chat: genai.chats.Chat, question: str) -> tuple[str, str]:
         name="research-pipeline",
         as_type="agent",
         input=question,
+        metadata=TRACE_METADATA,
     ) as pipeline:
         research = research_agent(chat, question)
         summary = summary_agent(research)
